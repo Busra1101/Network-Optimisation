@@ -66,3 +66,21 @@ Genetik Algoritma
 
 Genetik Algoritma sonucunda elde edilen en iyi ağırlıklar,
 Q-Learning ödül fonksiyonunda kullanılarak öğrenme süreci yönlendirilir.
+
+
+
+## Proje Ekibi ve Kişisel Katkılarım
+
+Bu çalışma, Bilgisayar Ağları dersi kapsamında akademik bir ekip projesi olarak geliştirilmiştir.
+
+### Büşra Demirkıran'ın Katkıları
+
+- Genetik Algoritma ve Q-Learning modüllerinin grafik kullanıcı arayüzüyle entegrasyonuna katkı sağladım.
+- Kullanıcı arayüzünden alınan dinamik parametrelerin algoritmalara aktarılması üzerinde çalıştım.
+- Q-Learning algoritmasının bellek yönetimi ve hedefe yönelik eğitim süreçlerinde performans iyileştirmeleri gerçekleştirdim.
+- Farklı ağ senaryolarının otomatik olarak çalıştırılması ve sonuçların CSV formatında kaydedilmesi için test akışları geliştirdim.
+- Haftalık proje takibi, teknik dokümantasyon, sunum ve final raporunun hazırlanmasına katkı sağladım.
+
+## Proje Hakkında
+
+Bu projede, ağ üzerindeki en uygun iletim rotasının belirlenmesi amacıyla Genetik Algoritma ve Q-Learning yöntemleri kullanılmıştır. Gecikme, güvenilirlik ve bant genişliği gibi ağ kriterleri değerlendirilmiş; algoritmalar grafik kullanıcı arayüzüyle bütünleştirilmiştir.
