@@ -84,3 +84,12 @@ Bu çalışma, Bilgisayar Ağları dersi kapsamında akademik bir ekip projesi o
 ## Proje Hakkında
 
 Bu projede, ağ üzerindeki en uygun iletim rotasının belirlenmesi amacıyla Genetik Algoritma ve Q-Learning yöntemleri kullanılmıştır. Gecikme, güvenilirlik ve bant genişliği gibi ağ kriterleri değerlendirilmiş; algoritmalar grafik kullanıcı arayüzüyle bütünleştirilmiştir.
+
+
+## Proje Raporu
+
+Projenin yöntemlerini, sistem entegrasyonunu, test sürecini ve elde edilen sonuçları içeren nihai rapora aşağıdaki bağlantıdan ulaşabilirsiniz.
+
+[Proje raporunu görüntüle](docs/ag-optimizasyonu-proje-raporu.pdf)
+
+Proje raporunun hazırlanması, ekip çalışmalarının bütünleştirilmesi ve nihai düzenlemesi tarafımdan gerçekleştirilmiştir.
