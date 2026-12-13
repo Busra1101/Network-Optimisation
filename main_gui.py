@@ -71,7 +71,7 @@ class NetworkProjectGUI:
             padding=15,
             bootstyle="info"
         )
-        pnl_route.pack(fill=X, pady=10)
+        pnl_route.pack(fill=X, pady=5)
         
         ttk.Label(pnl_route, text="Kaynak (Source):", bootstyle="inverse-info").pack(anchor=W)
         self.cb_source = ttk.Combobox(pnl_route, state="readonly", bootstyle="info")
@@ -93,7 +93,7 @@ class NetworkProjectGUI:
             padding=15,
             bootstyle="warning"
         )
-        pnl_algo.pack(fill=X, pady=10)
+        pnl_algo.pack(fill=X, pady=5)
         
         self.algo_var = ttk.StringVar(value="GA")
         ttk.Radiobutton(
@@ -119,13 +119,23 @@ class NetworkProjectGUI:
             padding=15,
             bootstyle="success"
         )
-        pnl_weights.pack(fill=X, pady=10)
+        pnl_weights.pack(fill=X, pady=5)
         
         #kullanıcı tarafından ayarlanabilen ağırlıklar
         self.scale_delay = self.create_meter(pnl_weights, "Gecikme (Delay)", 0.4)
         self.scale_rel   = self.create_meter(pnl_weights, "Güvenilirlik (Rel.)", 0.3)
         self.scale_res   = self.create_meter(pnl_weights, "Kaynak (Resource)", 0.3)
         
+        # optimizasyon başlatma butonu
+        self.btn_run = ttk.Button(
+            control_panel,
+            text="⚡ OPTİMİZASYONU BAŞLAT",
+            command=self.run_optimization,
+            bootstyle="danger",
+            width=25
+        )
+        self.btn_run.pack(fill=X, pady=(10, 5))
+
         # SONUÇ PANELİ
         pnl_result = ttk.Labelframe(
             control_panel,
@@ -160,15 +170,6 @@ class NetworkProjectGUI:
         )
         self.lbl_cost.pack(anchor=W, pady=(5,0))
 
-        # optimizasyon başlatma butonu
-        self.btn_run = ttk.Button(
-            control_panel,
-            text="⚡ OPTİMİZASYONU BAŞLAT",
-            command=self.run_optimization,
-            bootstyle="danger",
-            width=25
-        )
-        self.btn_run.pack(fill=X, pady=20)
 
         # SAĞ PANEL: GRAF GÖRSELİ
         graph_panel = ttk.Frame(main_frame)
