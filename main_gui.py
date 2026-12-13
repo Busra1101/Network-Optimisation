@@ -1,4 +1,4 @@
-import site
+import os
 import ttkbootstrap as ttk
 from ttkbootstrap.constants import *
 from tkinter import messagebox
@@ -17,13 +17,15 @@ try:
     import genetic_algo     # genetik Algoritma modülü
     import qlearning_algo   # Q learning modülü
     import metrics          # delay, reliability, resource hesapları
+    import optimizer        # GUI ile algoritmalar arasındaki köprü
     print("Modüller başarıyla yüklendi.")
 except ImportError as e:
     print(f"UYARI: Modüller tam yüklenemedi ({e}).")
 
 # veri dosyaları
-NODE_FILE = "NodeData.csv"
-EDGE_FILE = "EdgeData.csv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+NODE_FILE = os.path.join(BASE_DIR, "nodedata.csv")
+EDGE_FILE = os.path.join(BASE_DIR, "edgedata.csv")
 
 # =========================================================
 #  ANA GUI SINIFI
@@ -78,6 +80,11 @@ class NetworkProjectGUI:
         ttk.Label(pnl_route, text="Hedef (Destination):", bootstyle="inverse-info").pack(anchor=W)
         self.cb_target = ttk.Combobox(pnl_route, state="readonly", bootstyle="info")
         self.cb_target.pack(fill=X, pady=(2, 10))
+
+        ttk.Label(pnl_route, text="Bant Genişliği Talebi (Mbps):", bootstyle="inverse-info").pack(anchor=W)
+        self.ent_demand = ttk.Entry(pnl_route, bootstyle="info")
+        self.ent_demand.insert(0, "100")
+        self.ent_demand.pack(fill=X, pady=(2, 10))
         
         # ALGORİTMA SEÇİMİ
         pnl_algo = ttk.Labelframe(
@@ -211,3 +218,89 @@ class NetworkProjectGUI:
         scale.pack(fill=X)
         return scale
 
+    #  GRAFİĞİ YÜKLE VE İLK ÇİZİMİ YAP
+    def load_and_draw_initial_graph(self):
+        self.G = optimizer.load_graph(NODE_FILE, EDGE_FILE)
+        if self.G is None:
+            messagebox.showerror("Hata", "nodedata.csv / edgedata.csv dosyaları okunamadı.")
+            return
+
+        # sabit seed ile her açılışta aynı yerleşim
+        self.pos = nx.spring_layout(self.G, seed=42)
+
+        nodes = [str(n) for n in sorted(self.G.nodes())]
+        self.cb_source["values"] = nodes
+        self.cb_target["values"] = nodes
+        self.cb_source.set(nodes[0])
+        self.cb_target.set(nodes[-1])
+
+        self.draw_graph()
+
+    #  GRAF ÇİZİMİ (rota varsa vurgulanır)
+    def draw_graph(self, path=None):
+        self.ax.clear()
+        self.ax.axis("off")
+
+        nx.draw_networkx_edges(self.G, self.pos, ax=self.ax, edge_color="#3a3a3a", width=0.2, alpha=0.4)
+        nx.draw_networkx_nodes(self.G, self.pos, ax=self.ax, node_size=12, node_color="#4ea8de")
+
+        if path:
+            path_edges = list(zip(path, path[1:]))
+            nx.draw_networkx_edges(self.G, self.pos, ax=self.ax, edgelist=path_edges,
+                                   edge_color="#ff4d4d", width=2.5)
+            nx.draw_networkx_nodes(self.G, self.pos, ax=self.ax, nodelist=path,
+                                   node_size=60, node_color="#ffd166")
+            nx.draw_networkx_nodes(self.G, self.pos, ax=self.ax, nodelist=[path[0], path[-1]],
+                                   node_size=120, node_color="#06d6a0")
+
+        self.canvas.draw()
+
+    #  OPTİMİZASYONU ÇALIŞTIR
+    def run_optimization(self):
+        if self.G is None:
+            messagebox.showerror("Hata", "Ağ verisi yüklenmedi.")
+            return
+
+        try:
+            src = int(self.cb_source.get())
+            dst = int(self.cb_target.get())
+            demand = float(self.ent_demand.get().replace(",", "."))
+        except ValueError:
+            messagebox.showwarning("Uyarı", "Kaynak, hedef ve bant genişliği talebini kontrol edin.")
+            return
+
+        self.lbl_cost.config(text="Durum: Hesaplanıyor...")
+        self.root.update_idletasks()
+
+        result = optimizer.find_route(
+            self.G, self.algo_var.get(), src, dst, demand,
+            self.scale_delay.get(), self.scale_rel.get(), self.scale_res.get(),
+        )
+
+        if "error" in result:
+            self.lbl_path.config(text="Rota: -")
+            self.lbl_gecikme.config(text="Toplam Gecikme: -")
+            self.lbl_guvenilirlik.config(text="Güvenilirlik Oranı: -")
+            self.lbl_kaynak.config(text="Ağ Kaynak Kullanımı: -")
+            self.lbl_cost.config(text=f"Durum: {result['error']}")
+            self.draw_graph()
+            return
+
+        path = result["path"]
+        self.lbl_path.config(text="Rota: " + " → ".join(map(str, path)))
+        self.lbl_gecikme.config(text=f"Toplam Gecikme: {result['delay_ms']:.2f} ms")
+        self.lbl_guvenilirlik.config(text=f"Güvenilirlik Oranı: %{result['reliability'] * 100:.2f}")
+        self.lbl_kaynak.config(text=f"Ağ Kaynak Kullanımı: {result['resource_cost']:.2f}")
+        self.lbl_cost.config(
+            text=f"Toplam Maliyet: {result['total_cost']:.3f} | Süre: {result['elapsed_s']:.2f} sn"
+        )
+        self.draw_graph(path)
+
+
+# =========================================================
+#  UYGULAMAYI BAŞLAT
+# =========================================================
+if __name__ == "__main__":
+    root = ttk.Window(themename="darkly")
+    app = NetworkProjectGUI(root)
+    root.mainloop()

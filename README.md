@@ -51,21 +51,26 @@ Q-Learning (Pekiştirmeli Öğrenme)
 
 Genetik Algoritma
 
-  çok kriterli maliyet fonksiyonunda kullanılan ağırlıkların optimize edilmesi amacıyla kullanılmıştır.
-  
-  Ağ yönlendirme problemi; gecikme, bant genişliği kullanımı ve güvenilirlik gibi
-  birden fazla ve birbiriyle çelişebilen metriği içermektedir.
-  Bu nedenle sabit ağırlıklar yerine, en uygun ağırlık kombinasyonlarının
-  evrimsel olarak bulunması hedeflenmiştir.
-  
-  Her birey, maliyet fonksiyonundaki ağırlıkları temsil eder.
-  
-  Uygunluk (fitness) değeri, elde edilen yolların toplam performansına göre hesaplanır.
-  
-  Seçilim, çaprazlama ve mutasyon işlemleriyle daha iyi çözümler üretilir.
+  Genetik algoritma, kaynak ve hedef arasındaki aday yollar içinden en düşük maliyetli rotayı aramak için kullanılmıştır.
 
-Genetik Algoritma sonucunda elde edilen en iyi ağırlıklar,
-Q-Learning ödül fonksiyonunda kullanılarak öğrenme süreci yönlendirilir.
+  Başlangıç popülasyonu, gecikmeye göre sıralanmış alternatif yollardan oluşturulur.
+
+  Her birey bir yolu temsil eder. Uygunluk (fitness) değeri; gecikme, güvenilirlik ve kaynak kullanımının
+  kullanıcı tarafından belirlenen ağırlıklarla toplanmasıyla hesaplanır. Minimum bant genişliğini sağlamayan yollar elenir.
+
+  Seçilim, çaprazlama ve mutasyon işlemleriyle daha iyi yollar üretilir.
+
+Arayüzde iki algoritmadan biri seçilir; QoS ağırlıkları (gecikme, güvenilirlik, kaynak) ve bant genişliği talebi
+kullanıcı tarafından ayarlanır. Bulunan rota ağ grafiği üzerinde vurgulanır.
+
+
+## Kurulum ve Çalıştırma
+
+```bash
+pip install -r requirements.txt
+python main_gui.py                 # grafik arayüz
+python qlearning_algo.py --test    # Q-learning senaryo testleri (sonuçlar CSV dosyasına yazılır)
+```
 
 
 
